@@ -1,20 +1,38 @@
 from airflow.sdk import dag, task
 from pendulum import datetime
+import requests
 
 
 @dag(
-    dag_id="hello_weather",
-    start_date=datetime(2026, 8, 12),
+    dag_id="weather_pipeline",
+    start_date=datetime(2026, 8, 14),
     schedule="@daily",
     catchup=False,
 )
-def hello_weather():
+def weather_pipeline():
 
     @task
-    def say_hello():
-        print("Airflow is working!")
+    def extract_weather():
 
-    say_hello()
+        url = "https://api.open-meteo.com/v1/forecast"
+
+        params = {
+            "latitude": 20.00,
+            "longitude": 73.78,
+            "current": "temperature_2m,relative_humidity_2m,weather_code",
+            "timezone": "Asia/Kolkata",
+        }
+
+        response = requests.get(url, params=params)
+        response.raise_for_status()
+
+        data = response.json()
+
+        print(data)
+
+        return data
+
+    extract_weather()
 
 
-hello_weather()
+weather_pipeline()
