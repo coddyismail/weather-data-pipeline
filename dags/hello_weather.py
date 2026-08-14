@@ -28,7 +28,9 @@ def weather_pipeline():
 
         data = response.json()
 
-        print(data)
+        print("Temperature:", data["current"]["temperature_2m"])
+        print("Humidity:", data["current"]["relative_humidity_2m"])
+        print("Weather code:", data["current"]["weather_code"])
 
         return data
 
